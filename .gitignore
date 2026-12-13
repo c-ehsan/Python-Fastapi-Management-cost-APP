@@ -3,6 +3,27 @@ __pycache__/
 *.py[codz]
 *$py.class
 
+
+#DB
+Mydatabase.db
+#venv 
+fastapi_env/
+#python --version 
+.python-version 
+
+#vscode settings
+.vscode/
+
+#project.toml
+pyproject.toml
+
+#uv lock
+uv.lock
+
+#src
+src/python_fastapi_management_cost_app
+
+
 # C extensions
 *.so
 
