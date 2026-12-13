@@ -2,7 +2,6 @@
 from fastapi import FastAPI,status,HTTPException , Path , Query,Depends
 from fastapi.responses import JSONResponse
 from uuid import uuid4
-from .data import DataLoader
 from typing import Optional
 from Core.Backend.Schemas.schemas  import BaseCostSchema  , CostResponseSchema, CostListResponseSchema
 from Core.Backend.DataBase.database import BuildDataBase
@@ -19,7 +18,6 @@ class FastApiProvider:
         self.app=FastAPI()
         self.__db=BuildDataBase().get_db
         self.__data=data
-        self.__loader=DataLoader()
 
 
 
