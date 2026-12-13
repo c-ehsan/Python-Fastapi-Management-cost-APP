@@ -88,17 +88,26 @@ document.addEventListener("DOMContentLoaded", () => {
                 submitButton.disabled = true;
                 submitButton.textContent = "در حال ارسال...";
 
-               const params = new URLSearchParams({
-                    description: description,
-                    amount: amount
-                });
-
-                const response = await fetch(`/costs?${params.toString()}`, {
-                    method: "POST"
+                const response = await fetch(url, {
+                    method: method,
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        product_name: description,
+                        amount: amount
+                    })
                 });
 
                 if (!response.ok) {
-                    throw new Error(await getErrorMessage(response));
+                    const errorData = await response.json();
+
+                    console.error("Status:", response.status);
+                    console.error("Full Error:", errorData);
+
+                    console.table(errorData.detail);
+
+                    throw new Error(JSON.stringify(errorData.detail));
                 }
 
                 alert(
