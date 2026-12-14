@@ -6,6 +6,13 @@ __pycache__/
 
 #DB
 Mydatabase.db
+
+#migrations 
+migrations/
+
+#alembic settings
+alembic.ini
+
 #venv 
 fastapi_env/
 #python --version 
