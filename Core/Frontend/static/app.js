@@ -70,11 +70,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 return;
             }
 
-            const expenseData = {
-                description: description,
-                amount: amount
-            };
-
             const isEditing = editingId !== null;
 
             const url = isEditing
