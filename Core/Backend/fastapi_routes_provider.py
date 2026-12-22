@@ -14,17 +14,24 @@ import uvicorn
 
 
 class FastApiProvider:
-    def __init__(self,data):
+    def __init__(self):
         self.app=FastAPI()
         self.__db=BuildDataBase().get_db
-        self.__data=data
+
+
+    @property
+    def db_dependency(self):
+        return self.__db
 
 
 
 
-    def get_costs(self):
-        return self.__data
 
+    def get_costs(self,db:Session):
+        return db.query(CostModel).order_by(CostModel.id.desc()).all()
+
+
+    
 
 
 
@@ -33,7 +40,7 @@ class FastApiProvider:
         # GET METHODS
         #Get all costs
         @self.app.get("/costs",response_model=CostListResponseSchema)
-        def get_all_costs(db:session=Depends(self.__db)):
+        def get_all_costs(db:session=Depends(self.db_dependency)):
             query=db.query(CostModel).all()
             if query:
                 return {
@@ -58,7 +65,7 @@ class FastApiProvider:
                             description="this endpoint just for search(filters) your products",
                             max_length=50,
                 
-                        ),db:session=Depends(self.__db)):
+                        ),db:session=Depends(self.db_dependency)):
 
                         result=db.query(CostModel).filter_by(product_name=q).all()
 
@@ -81,7 +88,7 @@ class FastApiProvider:
         
         #search cost with item id
         @self.app.get("/costs/{item_id}",response_model=CostResponseSchema)
-        def get_cost_item_id(item_id:int=Path(title="Get Product:",description="this endpoint get id and returns infos..."),db:session=Depends(self.__db)):
+        def get_cost_item_id(item_id:int=Path(title="Get Product:",description="this endpoint get id and returns infos..."),db:session=Depends(self.db_dependency)):
 
             item=db.query(CostModel).filter_by(id=item_id).first()
             if item:
@@ -92,7 +99,7 @@ class FastApiProvider:
          
         #post endpoint
         @self.app.post("/costs",response_model=CostResponseSchema)
-        def post_new_item(cost:BaseCostSchema,db:session=Depends(self.__db)):
+        def post_new_item(cost:BaseCostSchema,db:session=Depends(self.db_dependency)):
             new_product=CostModel(product_name=cost.product_name,amount=cost.amount,Authority=str(uuid4()))
             db.add(new_product)
             db.commit()
@@ -107,7 +114,7 @@ class FastApiProvider:
 
         #update endpoint
         @self.app.put("/costs/{item_id}",response_model=CostResponseSchema)
-        def update_item(item_id:int,cost:BaseCostSchema,db:session=Depends(self.__db)):
+        def update_item(item_id:int,cost:BaseCostSchema,db:session=Depends(self.db_dependency)):
             item=db.query(CostModel).filter_by(id=item_id).one_or_none()
             if item:
                 item.product_name=cost.product_name
@@ -120,7 +127,7 @@ class FastApiProvider:
 
         #Delete endpoint
         @self.app.delete("/costs/{item_id}",response_model=CostResponseSchema)
-        def delete_item(item_id:int,db:session=Depends(self.__db)):
+        def delete_item(item_id:int,db:session=Depends(self.db_dependency)):
             item=db.query(CostModel).filter_by(id=item_id).one_or_none()
 
             if item:
