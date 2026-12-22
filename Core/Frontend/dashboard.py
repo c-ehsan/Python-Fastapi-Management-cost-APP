@@ -1,9 +1,9 @@
 
-from fastapi import FastAPI, Request
+from fastapi import FastAPI, Request , Depends
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 from pathlib import Path
-
+from sqlalchemy.orm import Session
 
 class DashBoardUI:
 
@@ -27,18 +27,19 @@ class DashBoardUI:
         )
 
         @self.app.get("/")
-        async def home(request: Request):
-            costs=self.api_provider.get_costs()
+        async def home(request:Request,db:Session=Depends(self.api_provider.db_dependency)):
+            costs = self.api_provider.get_costs(db)
+
             return self.templates.TemplateResponse(
                 request=request,
                 name="index.html",
-                context={"costs":costs}
+                context={"costs": costs}
             )
 
         @self.app.get("/expenses")
-        async def expenses(request: Request):
+        async def expenses(request: Request,db:Session=Depends(self.api_provider.db_dependency)):
 
-            costs = self.api_provider.get_costs()
+            costs = self.api_provider.get_costs(db)
 
             return self.templates.TemplateResponse(
                 request=request,
